@@ -46,19 +46,6 @@
   .toolbar button.danger{ background:#b3401f; }
   .toolbar button.go{ background:var(--orange); }
   .toolbar button:hover{ filter:brightness(1.08); }
-  .hint{
-    max-width:900px;
-    margin:0 auto 18px;
-    font-family:Arial, sans-serif;
-    direction:rtl;
-    font-size:13px;
-    color:#3a3a3a;
-    background:#fff8e1;
-    border:1px solid #f0d98c;
-    border-radius:8px;
-    padding:10px 14px;
-    text-align:center;
-  }
 
   #page{
     direction:ltr;
@@ -237,9 +224,15 @@
 
   .from-row{ margin-top:14px; }
 
+    border-radius:4px;
+    padding:2px 8px;
+    font-size:11px;
+    cursor:pointer;
+  }
+
   @media print{
     body{ background:#fff; padding:0; margin:0; }
-    .toolbar, .hint{ display:none !important; }
+    .toolbar{ display:none !important; }
     .row-actions{ display:none !important; }
     td.field[contenteditable="true"]{ border-bottom:none !important; }
     td.field:empty:before, .policy:empty:before{ content:none !important; }
@@ -261,10 +254,6 @@
   <button class="go" onclick="downloadPDF()">⬇ تحميل / حفظ PDF</button>
   <button class="danger" onclick="resetAll()">تفريغ كل الحقول</button>
 </div>
-<div class="hint" data-html2canvas-ignore="true">
-  الخانات الثابتة (الشعار، العناوين، بيانات الشركة، عناوين الأعمدة) لن تتغير. اضغط داخل أي خانة بيضاء واكتب بياناتك، ثم اضغط "تحميل / حفظ PDF" — هتفتح نافذة طباعة المتصفح، اختار من قائمة الطابعة "Save as PDF" ثم احفظ.
-</div>
-
 <div id="page">
 
   <div class="brand">
@@ -328,19 +317,18 @@
   <div class="section-title">Account details</div>
   <table class="grid" id="accountTable">
     <colgroup>
-      <col style="width:18%"><col style="width:47%"><col style="width:26%"><col style="width:9%">
+      <col style="width:30%"><col style="width:56%"><col style="width:9%">
     </colgroup>
     <thead>
       <tr>
         <th>Rate</th>
-        <th>Offer</th>
         <th>Total Amount</th>
         <th class="row-actions" data-html2canvas-ignore="true"></th>
       </tr>
     </thead>
     <tbody id="accountBody"></tbody>
     <tr class="acc-total-row">
-      <td colspan="2" style="text-align:left;padding-left:10px;">Total Amount</td>
+      <td style="text-align:left;padding-left:10px;">Total Amount</td>
       <td id="grandTotal" class="computed">0.00$</td>
       <td class="row-actions" data-html2canvas-ignore="true"></td>
     </tr>
@@ -388,7 +376,6 @@ function makeAccountRow(i){
   tr.dataset.row = i;
   tr.innerHTML = `
     <td contenteditable="true" data-ph="0.00$" data-role="rate" oninput="recalc(${i})"></td>
-    <td data-role="offer" style="text-align:left;"></td>
     <td data-role="total" class="computed"></td>
     <td class="row-actions" data-html2canvas-ignore="true"></td>
   `;
@@ -434,18 +421,11 @@ function recalc(i){
   const checkin = getVal(sRow,'checkin');
   const checkout = getVal(sRow,'checkout');
   const nights = parseFloat(getVal(sRow,'nights')) || 0;
-  const rate = parseFloat((getVal(aRow,'rate')||'').replace(/[^0-9.]/g,'')) || 0;
+  const rateRaw = getVal(aRow,'rate') || '';
+  const rateMatch = rateRaw.match(/[0-9]+(\.[0-9]+)?/);
+  const rate = rateMatch ? parseFloat(rateMatch[0]) : 0;
 
   const roomsLabel = sRow.querySelector('[data-role="rooms"]').innerText.trim() || '01';
-
-  let offerText = '';
-  if(type || checkin || checkout){
-    offerText = `${roomsLabel} ${type || ''}`.trim();
-    if(checkin || checkout){
-      offerText += ` From ${checkin || '?'} Till ${checkout || '?'}`;
-    }
-  }
-  aRow.querySelector('[data-role="offer"]').innerText = offerText;
 
   const total = rate * nights * rooms;
   let totalText = '';
@@ -489,7 +469,6 @@ function downloadPDF(){
   // Uses the browser's built-in print dialog — choose "Save as PDF" as the destination.
   window.print();
 }
-
 addServiceRow();
 </script>
 </body>
